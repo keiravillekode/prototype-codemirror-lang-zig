@@ -1,0 +1,22 @@
+# Builtin functions
+
+@import("std")
+@TypeOf(x)
+@intFromEnum(e)
+
+==>
+
+Program(
+  Builtin, Parens(String),
+  Builtin, Parens(Identifier),
+  Builtin, Parens(Identifier)
+)
+
+# Quoted identifiers
+
+@"a name with spaces"
+@"if"
+
+==>
+
+Program(QuotedIdentifier, QuotedIdentifier)

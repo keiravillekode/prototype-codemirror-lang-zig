@@ -1,0 +1,41 @@
+# Named primitive types
+
+bool void type noreturn
+usize isize anyerror anyopaque
+f16 f32 f64 f80 f128
+comptime_int comptime_float
+c_int c_uint c_longdouble
+
+==>
+
+Program(
+  PrimitiveType, PrimitiveType, PrimitiveType, PrimitiveType,
+  PrimitiveType, PrimitiveType, PrimitiveType, PrimitiveType,
+  PrimitiveType, PrimitiveType, PrimitiveType, PrimitiveType, PrimitiveType,
+  PrimitiveType, PrimitiveType,
+  PrimitiveType, PrimitiveType, PrimitiveType
+)
+
+# Integer types of any width
+
+u8 i32 u64 i128
+u1 u3 u256 u65535
+
+==>
+
+Program(
+  PrimitiveType, PrimitiveType, PrimitiveType, PrimitiveType,
+  PrimitiveType, PrimitiveType, PrimitiveType, PrimitiveType
+)
+
+# Identifiers that only look like integer types
+
+i
+u
+u8x
+i32Value
+u1_a
+
+==>
+
+Program(Identifier, Identifier, Identifier, Identifier, Identifier)

@@ -1,0 +1,38 @@
+# Keywords
+
+pub fn const var comptime inline
+try catch orelse errdefer defer
+if else while for switch return
+struct enum union opaque error
+and or unreachable test
+
+==>
+
+Program(
+  Keyword, Keyword, Keyword, Keyword, Keyword, Keyword,
+  Keyword, Keyword, Keyword, Keyword, Keyword,
+  Keyword, Keyword, Keyword, Keyword, Keyword, Keyword,
+  Keyword, Keyword, Keyword, Keyword, Keyword,
+  Keyword, Keyword, Keyword, Keyword
+)
+
+# Values
+
+true
+false
+null
+undefined
+
+==>
+
+Program(BooleanLiteral, BooleanLiteral, NullLiteral, UndefinedLiteral)
+
+# A keyword is only a keyword on its own
+
+constant
+if_true
+@"const"
+
+==>
+
+Program(Identifier, Identifier, QuotedIdentifier)

@@ -1,0 +1,181 @@
+// Zig grammar for Lezer.
+//
+// This is a highlighting grammar rather than a model of Zig's real syntax: it
+// recognises Zig's tokens and nests them inside balanced (), [] and {} nodes.
+// That keeps it small and robust — the `Unknown` catch-all token means no input
+// can stop the parse — while still giving bracket matching, code folding and
+// delimiter-based indentation.
+//
+// The token definitions follow Zig 0.16.0: `lib/std/zig/tokenizer.zig` for the
+// keywords and operators, `lib/std/zig/primitives.zig` for the primitive type
+// and value names, and `lib/std/zig/number_literal.zig` for the numbers.
+
+@top Program { item* }
+
+// Everything here has to be a token rather than a rule: a rule in `@skip` makes
+// the parser reduce once per skipped node, which trips its guard against long
+// chains of same-position reductions and produces spurious error nodes in long
+// comment-heavy blocks.
+@skip {
+  whitespace | ContainerDocComment | DocComment | SectionComment | LineComment
+}
+
+item { Block | Parens | Brackets | atom }
+
+Block { "{" item* "}" }
+Parens { "(" item* ")" }
+Brackets { "[" item* "]" }
+
+atom {
+  Keyword |
+  PrimitiveType |
+  BooleanLiteral |
+  NullLiteral |
+  UndefinedLiteral |
+  Builtin |
+  QuotedIdentifier |
+  Identifier |
+  String |
+  MultilineString |
+  Char |
+  Integer |
+  Float |
+  Operator |
+  Unknown
+}
+
+// `i` and `u` on their own are ordinary identifiers, but `i` or `u` followed by
+// nothing but digits is an integer type. Splitting the identifier token in two
+// lets the token precedence below pick the right one in every case.
+Identifier { identifier | shortIdentifier }
+
+word<term> { @specialize<identifier, term> }
+
+Keyword {
+  word<"addrspace"> | word<"align"> | word<"allowzero"> | word<"and"> |
+  word<"anyframe"> | word<"anytype"> | word<"asm"> | word<"break"> |
+  word<"callconv"> | word<"catch"> | word<"comptime"> | word<"const"> |
+  word<"continue"> | word<"defer"> | word<"else"> | word<"enum"> |
+  word<"errdefer"> | word<"error"> | word<"export"> | word<"extern"> |
+  word<"fn"> | word<"for"> | word<"if"> | word<"inline"> |
+  word<"linksection"> | word<"noalias"> | word<"noinline"> |
+  word<"nosuspend"> | word<"opaque"> | word<"or"> | word<"orelse"> |
+  word<"packed"> | word<"pub"> | word<"resume"> | word<"return"> |
+  word<"struct"> | word<"suspend"> | word<"switch"> | word<"test"> |
+  word<"threadlocal"> | word<"try"> | word<"union"> | word<"unreachable"> |
+  word<"var"> | word<"volatile"> | word<"while">
+}
+
+// `anyframe` is both a keyword and a primitive name; it is listed above only.
+PrimitiveType {
+  integerType |
+  word<"anyerror"> | word<"anyopaque"> | word<"bool"> | word<"c_char"> |
+  word<"c_int"> | word<"c_long"> | word<"c_longdouble"> | word<"c_longlong"> |
+  word<"c_short"> | word<"c_uint"> | word<"c_ulong"> | word<"c_ulonglong"> |
+  word<"c_ushort"> | word<"comptime_float"> | word<"comptime_int"> |
+  word<"f16"> | word<"f32"> | word<"f64"> | word<"f80"> | word<"f128"> |
+  word<"isize"> | word<"noreturn"> | word<"type"> | word<"usize"> | word<"void">
+}
+
+BooleanLiteral { word<"true"> | word<"false"> }
+NullLiteral { word<"null"> }
+UndefinedLiteral { word<"undefined"> }
+
+@tokens {
+  whitespace { @whitespace+ }
+
+  // Declared here so that they become named nodes and can be styled.
+  "(" ")" "[" "]" "{" "}"
+
+  ContainerDocComment { "//!" ![\n]* }
+  DocComment { "///" ![\n]* }
+  // Zig ends a doc comment at a fourth slash, so `//// ...` — usually a section
+  // divider — is an ordinary comment, and is highlighted as one.
+  SectionComment { "////" ![\n]* }
+  LineComment { "//" ![\n]* }
+
+  identStart { $[_A-Za-z] }
+  identChar { $[_A-Za-z0-9] }
+
+  // Every identifier except a bare `i`/`u` and the `u8`/`i32` integer-type
+  // shape, so that `usize`, `u8x` and `u1_a` stay identifiers while `u8` does
+  // not. The first alternative is any start character other than `i` or `u`.
+  identifier {
+    $[_A-Za-hj-tv-z] identChar* |
+    $[iu] @digit* $[_A-Za-z] identChar*
+  }
+  integerType { $[iu] @digit+ }
+  shortIdentifier { $[iu] }
+
+  QuotedIdentifier { "@\"" (!["\\\n] | "\\" ![\n])* '"' }
+  Builtin { "@" identStart identChar* }
+
+  String { '"' (!["\\\n] | "\\" ![\n])* '"' }
+  Char { "'" (!['\\\n] | "\\" ![\n])* "'" }
+  // Each line of a multiline string literal is its own token, as in Zig.
+  MultilineString { "\\\\" ![\n]* }
+
+  decDigits { @digit (@digit | "_")* }
+  hexDigit { @digit | $[a-fA-F] }
+  hexDigits { hexDigit (hexDigit | "_")* }
+  exponent { $[eE] $[+\-]? decDigits }
+  hexExponent { $[pP] $[+\-]? decDigits }
+
+  Integer {
+    "0x" hexDigits |
+    "0o" $[0-7] ($[0-7] | "_")* |
+    "0b" $[01] ($[01] | "_")* |
+    decDigits
+  }
+
+  Float {
+    decDigits "." decDigits exponent? |
+    decDigits exponent |
+    "0x" hexDigits "." hexDigits hexExponent? |
+    "0x" hexDigits hexExponent
+  }
+
+  Operator {
+    "|" | "||" | "|=" |
+    "=" | "==" | "=>" |
+    "!" | "!=" |
+    "%" | "%=" |
+    "^" | "^=" |
+    "+" | "++" | "+=" | "+%" | "+%=" | "+|" | "+|=" |
+    "-" | "-=" | "-%" | "-%=" | "-|" | "-|=" | "->" |
+    "*" | "**" | "*=" | "*%" | "*%=" | "*|" | "*|=" |
+    "/" | "/=" |
+    "&" | "&=" |
+    "?" | "~" |
+    "<" | "<=" | "<<" | "<<=" | "<<|" | "<<|=" |
+    ">" | ">=" | ">>" | ">>=" |
+    "." | ".*" | ".?" | ".**" | ".." | "..." |
+    ":" | ";" | ","
+  }
+
+  // Anything the tokens above do not cover, so that a stray or half-typed
+  // character never aborts the parse.
+  Unknown { _ }
+
+  // Lezer picks the highest-precedence token that matches, even when a
+  // lower-precedence one would match more characters, so this is a total order
+  // over every token that can start at the same position — including the
+  // `Unknown` catch-all, which has to come last.
+  //
+  // `SectionComment` outranks `DocComment` so `////` is an ordinary comment,
+  // and `identifier` outranks `integerType` (which outranks `shortIdentifier`)
+  // so `u8x` is an identifier, `u8` a type and `u` an identifier again.
+  @precedence {
+    ContainerDocComment, SectionComment, DocComment, LineComment,
+    Float, Integer,
+    QuotedIdentifier, Builtin,
+    String, Char, MultilineString,
+    identifier, integerType, shortIdentifier,
+    whitespace,
+    Operator,
+    "{", "}", "(", ")", "[", "]",
+    Unknown
+  }
+}
+
+@detectDelim

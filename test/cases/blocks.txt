@@ -1,0 +1,29 @@
+# Nested delimiters
+
+{ ( [ ] ) }
+
+==>
+
+Program(Block(Parens(Brackets)))
+
+# Struct literals
+
+.{ .a = 1, .b = 2 }
+
+==>
+
+Program(
+  Operator,
+  Block(
+    Operator, Identifier, Operator, Integer, Operator,
+    Operator, Identifier, Operator, Integer
+  )
+)
+
+# Slices
+
+buffer[0..len]
+
+==>
+
+Program(Identifier, Brackets(Integer, Operator, Identifier))

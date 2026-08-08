@@ -1,0 +1,34 @@
+# Strings
+
+""
+"Hello, World!"
+
+==>
+
+Program(String, String)
+
+# Escapes
+
+"quote: \" backslash: \\"
+"newline: \n unicode: \u{1F4A9}"
+
+==>
+
+Program(String, String)
+
+# Multiline strings
+
+\\line one
+\\line two
+
+==>
+
+Program(MultilineString, MultilineString)
+
+# A brace in a string does not open a block
+
+"{s}"
+
+==>
+
+Program(String)

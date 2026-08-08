@@ -1,0 +1,21 @@
+# Characters
+
+'a'
+'0'
+' '
+
+==>
+
+Program(Char, Char, Char)
+
+# Escaped characters
+
+'\n'
+'\''
+'\\'
+'\x7f'
+'\u{1F4A9}'
+
+==>
+
+Program(Char, Char, Char, Char, Char)

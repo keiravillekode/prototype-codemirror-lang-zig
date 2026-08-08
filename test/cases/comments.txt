@@ -1,0 +1,35 @@
+# Line comments
+
+// a comment
+x // a trailing comment
+
+==>
+
+Program(LineComment, Identifier, LineComment)
+
+# Doc comments
+
+/// documents the next declaration
+///
+const x = 1;
+
+==>
+
+Program(DocComment, DocComment, Keyword, Identifier, Operator, Integer, Operator)
+
+# Container doc comments
+
+//! documents the enclosing file
+
+==>
+
+Program(ContainerDocComment)
+
+# Four slashes are an ordinary comment
+
+//// section divider
+////
+
+==>
+
+Program(SectionComment, SectionComment)

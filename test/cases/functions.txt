@@ -1,0 +1,50 @@
+# Function declarations
+
+pub fn add(a: i32, b: i32) i32 {
+    return a + b;
+}
+
+==>
+
+Program(
+  Keyword, Keyword, Identifier,
+  Parens(
+    Identifier, Operator, PrimitiveType, Operator,
+    Identifier, Operator, PrimitiveType
+  ),
+  PrimitiveType,
+  Block(Keyword, Identifier, Operator, Identifier, Operator)
+)
+
+# Error unions and optionals
+
+fn read(buf: []u8) !?usize {}
+
+==>
+
+Program(
+  Keyword, Identifier,
+  Parens(Identifier, Operator, Brackets, PrimitiveType),
+  Operator, Operator, PrimitiveType,
+  Block
+)
+
+# Tests
+
+test "adds" {
+    try expect(add(1, 2) == 3);
+}
+
+==>
+
+Program(
+  Keyword, String,
+  Block(
+    Keyword, Identifier,
+    Parens(
+      Identifier, Parens(Integer, Operator, Integer),
+      Operator, Integer
+    ),
+    Operator
+  )
+)
